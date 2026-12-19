@@ -77,7 +77,7 @@ async function cloudSync(){
 }
 $('#workoutCards').addEventListener('click',e=>{const b=e.target.closest('[data-start]');if(b)startWorkout(b.dataset.start)});
 $('#historyList').addEventListener('click',e=>{const b=e.target.closest('[data-delete-session]');if(!b)return;const id=b.dataset.deleteSession;const session=db.sessions.find(x=>String(x.id)===String(id));if(!session)return;const label=`Treino ${session.letter} de ${new Date(session.date).toLocaleString('pt-BR')}`;if(!confirm(`Excluir ${label}? Esta ação não pode ser desfeita. Os exercícios cadastrados no plano serão mantidos.`))return;db.sessions=db.sessions.filter(x=>String(x.id)!==String(id));save();renderHistory();renderHome();renderReports();toast('Sessão excluída do histórico')});
-$('#historyList').addEventListener('click',e=>{const b=e.target.closest('[data-delete-session]');if(!b)return;const id=b.dataset.deleteSession;const session=db.sessions.find(s=>String(s.id)===String(id));if(!session)return;const label=`Treino ${session.letter} de ${new Date(session.date).toLocaleString('pt-BR')}`;if(!confirm(`Excluir ${label}? Esta ação não pode ser desfeita. Os exercícios cadastrados no plano serão mantidos.`))return;db.sessions=db.sessions.filter(s=>String(s.id)!==String(id));save();renderHistory();renderHome();renderReports();toast('Sessão excluída do histórico')});
+
 $$('.nav-item').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));
 $('#backHome').onclick=()=>{clearInterval(elapsedTimer);showView('homeView')};
 $('#addExerciseBtn').onclick=()=>openExercise();
