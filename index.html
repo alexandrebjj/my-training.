@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101114">
+  <meta name="description" content="Registro de treinos, histórico e evolução.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+  <title>My Training</title>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand"><div class="brand-mark">MT</div><div><div class="brand-name">MY TRAINING</div><div class="brand-sub">TREINE. REGISTRE. EVOLUA.</div></div></div>
+      <button class="icon-btn" id="settingsBtn" aria-label="Configurações" title="Configurações">⚙</button>
+    </header>
+
+    <main>
+      <section class="view active" id="homeView">
+        <div class="hero">
+          <div class="eyebrow">SEU PAINEL</div>
+          <h1>Consistência<br><span>gera evolução.</span></h1>
+          <p>Seu histórico de treino, organizado em um só lugar.</p>
+        </div>
+        <div class="stats-grid">
+          <article class="stat-card"><span class="stat-label">TREINOS NA SEMANA</span><strong id="weekCount">0</strong><small>sessões concluídas</small></article>
+          <article class="stat-card"><span class="stat-label">SESSÕES TOTAIS</span><strong id="totalCount">0</strong><small>desde o início</small></article>
+          <article class="stat-card"><span class="stat-label">VOLUME NA SEMANA</span><strong id="weekVolume">0</strong><small>kg · séries registradas</small></article>
+          <article class="stat-card"><span class="stat-label">ÚLTIMA SESSÃO</span><strong class="last-date" id="lastDate">—</strong><small id="lastWorkout">Nenhum treino ainda</small></article>
+        </div>
+        <div class="section-heading"><div><div class="eyebrow">SUA ROTINA</div><h2>Escolha o treino</h2></div><span class="muted">A / B / C</span></div>
+        <div class="workout-grid" id="workoutCards"></div>
+        <div class="section-heading"><div><div class="eyebrow">ACOMPANHAMENTO</div><h2>Resumo da semana</h2></div></div>
+        <article class="panel" id="weeklySummary"><p class="muted">Finalize seus primeiros treinos para começar a visualizar sua evolução.</p></article>
+      </section>
+
+      <section class="view" id="workoutView">
+        <button class="back-btn" id="backHome">← Painel</button>
+        <div class="workout-head">
+          <div><div class="eyebrow" id="workoutEyebrow">SESSÃO</div><h1 id="workoutTitle">Treino A</h1><p id="previousSession" class="muted">Histórico da última sessão</p></div>
+          <div class="live-pill"><i></i> EM ANDAMENTO</div>
+        </div>
+        <div class="session-bar"><span id="sessionDate"></span><span id="elapsed">00:00</span></div>
+        <div class="section-heading compact"><div><div class="eyebrow">PLANO E REGISTRO</div><h2>Exercícios</h2></div><button class="small-btn" id="addExerciseBtn">＋ Exercício</button></div>
+        <div id="exerciseList" class="exercise-list"></div>
+        <div class="timer-panel">
+          <div><div class="eyebrow">CRONÔMETRO DE DESCANSO</div><strong id="timerDisplay">01:30</strong><small id="timerHint">Pronto quando você estiver.</small></div>
+          <div class="timer-actions"><button class="primary-btn" id="timerStart">Iniciar</button><button class="secondary-btn" id="timerReset">Zerar</button></div>
+        </div>
+        <label class="field-label" for="sessionNotes">Observações da sessão</label>
+        <textarea id="sessionNotes" placeholder="Como foi o treino? Energia, dificuldade, dores, técnica..."></textarea>
+        <button class="finish-btn" id="finishWorkout">Finalizar e salvar treino</button>
+      </section>
+
+      <section class="view" id="historyView">
+        <div class="eyebrow">SEU PROGRESSO</div><h1>Histórico</h1>
+        <p class="muted">Todas as sessões concluídas ficam registradas aqui.</p>
+        <div id="historyList" class="history-list"></div>
+      </section>
+
+      <section class="view" id="reportsView">
+        <div class="eyebrow">DADOS E TENDÊNCIAS</div><h1>Relatórios</h1>
+        <p class="muted">Compare semanas e acompanhe seus exercícios.</p>
+        <div id="reportContent"></div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-view="homeView"><span>⌂</span>Início</button>
+      <button class="nav-item" data-view="historyView"><span>◷</span>Histórico</button>
+      <button class="nav-item" data-view="reportsView"><span>⌁</span>Relatórios</button>
+    </nav>
+  </div>
+
+  <dialog id="exerciseDialog">
+    <form method="dialog" id="exerciseForm" class="dialog-card">
+      <div class="dialog-head"><div><div class="eyebrow">PERSONALIZE SEU TREINO</div><h2 id="exerciseDialogTitle">Adicionar exercício</h2></div><button class="icon-btn close-dialog" aria-label="Fechar">×</button></div>
+      <input type="hidden" id="exerciseId">
+      <label class="field-label" for="exerciseName">Nome do exercício</label><input id="exerciseName" required placeholder="Ex.: Barra fixa">
+      <div class="two-col"><div><label class="field-label" for="targetSets">Séries planejadas</label><input id="targetSets" type="number" min="1" max="20" value="3" required></div><div><label class="field-label" for="targetReps">Repetições alvo</label><input id="targetReps" placeholder="Ex.: 8–12" value="8–12"></div></div>
+      <div class="two-col"><div><label class="field-label" for="targetRest">Descanso (seg.)</label><input id="targetRest" type="number" min="0" value="90"></div><div><label class="field-label" for="exerciseUnit">Tipo de carga</label><select id="exerciseUnit"><option value="kg">Peso (kg)</option><option value="bodyweight">Peso corporal</option></select></div></div>
+      <button class="primary-btn full" type="submit">Salvar exercício</button>
+    </form>
+  </dialog>
+
+  <dialog id="settingsDialog">
+    <form method="dialog" class="dialog-card" id="settingsForm">
+      <div class="dialog-head"><div><div class="eyebrow">DADOS E SINCRONIZAÇÃO</div><h2>Configurações</h2></div><button class="icon-btn close-dialog">×</button></div>
+      <p class="muted small">Seus dados são salvos neste aparelho automaticamente. Você também pode exportar um backup ou configurar sincronização na nuvem.</p>
+      <button type="button" class="secondary-btn full" id="exportBtn">⇩ Exportar backup (.json)</button>
+      <label class="field-label" for="importFile">Restaurar backup</label><input type="file" id="importFile" accept="application/json">
+      <div class="divider"></div>
+      <div class="eyebrow">SINCRONIZAÇÃO SUPABASE (OPCIONAL)</div>
+      <p class="muted small">Para sincronizar entre aparelhos, crie um projeto Supabase e preencha URL e chave anon. O guia incluído explica a configuração.</p>
+      <label class="field-label" for="supabaseUrl">Project URL</label><input id="supabaseUrl" placeholder="https://xxxx.supabase.co">
+      <label class="field-label" for="supabaseKey">Anon public key</label><input id="supabaseKey" placeholder="Chave pública anon">
+      <button type="button" class="primary-btn full" id="saveCloud">Salvar configuração e sincronizar</button>
+      <div id="syncStatus" class="muted small"></div>
+      <div class="divider"></div>
+      <button type="button" class="danger-btn full" id="clearData">Apagar todos os dados deste aparelho</button>
+    </form>
+  </dialog>
+
+  <div id="toast" role="status" class="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>
